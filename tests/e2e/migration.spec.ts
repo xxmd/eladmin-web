@@ -214,6 +214,49 @@ test('legacy CRUD forms, tree selector and column visibility remain functional',
 })
 
 
+test('user rows with missing details stay aligned and phone fields are optional', async ({ page, context }) => {
+  await mockApi(page)
+  const bound = { ...user, gender: '男', jobs, createTime: '2026-11-04 10:00:00' }
+  const unbound = {
+    ...bound, id: 2, username: 'unbound', nickName: '未绑定用户',
+    dept: null, jobs: null, gender: null, phone: null
+  }
+  await page.route(/\/api\/users(?:\/center)?(?:\?|$)/, route => route.request().method() === 'PUT'
+    ? route.fulfill({ status: 204 })
+    : route.fulfill({ json: { content: [unbound, bound], totalElements: 2 } }))
+  await page.route(/\/api\/dept\/superior\?/, route => route.fulfill({ json: { content: [user.dept], totalElements: 1 } }))
+  await page.route('**/auth/info', route => route.fulfill({ json: { user: unbound, roles: ['admin'] } }))
+  await context.addCookies([{ name: 'ELADMIN-TOEKN', value: 'test-token', domain: '127.0.0.1', path: '/' }])
+  await page.goto('/system/user')
+
+  const row = page.getByRole('row').filter({ hasText: unbound.username })
+  const columnCount = await page.locator('.el-table').getByRole('columnheader').count()
+  await expect(row.getByRole('cell')).toHaveCount(columnCount)
+  await expect(row.getByRole('cell', { name: '—', exact: true })).toHaveCount(3)
+  await expect(row.locator('.el-switch')).toBeVisible()
+  const dialog = page.getByRole('dialog')
+  const phone = dialog.getByLabel('电话', { exact: true })
+  await row.locator('.classic-edit-button').click()
+  await expect(phone).toHaveValue('')
+  await dialog.getByRole('button', { name: '取消', exact: true }).click()
+
+  await page.getByRole('row').filter({ hasText: bound.username }).locator('.classic-edit-button').click()
+  await phone.fill('123')
+  await phone.blur()
+  await expect(dialog.getByText('请输入正确的11位手机号码')).toBeVisible()
+  await phone.fill('')
+  const save = page.waitForRequest(request => request.method() === 'PUT' && new URL(request.url()).pathname === '/api/users')
+  await dialog.getByRole('button', { name: '确认', exact: true }).click()
+  expect((await save).postDataJSON().phone).toBe('')
+  await expect(dialog).not.toBeVisible()
+
+  await page.goto('/user/center')
+  await expect(page.locator('.user-info li').filter({ hasText: '所属部门' })).toContainText('—')
+  const saveProfile = page.waitForRequest(request => request.method() === 'PUT' && new URL(request.url()).pathname === '/api/users/center')
+  await page.getByRole('button', { name: '保存配置' }).click()
+  expect((await saveProfile).postDataJSON().phone).toBe('')
+})
+
 test('typed forms in dictionary, scheduler and maintenance retain their defaults', async ({ page, context }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))

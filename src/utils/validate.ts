@@ -69,6 +69,15 @@ export function isvalidPhone(phone: string) {
   return reg.test(phone)
 }
 
+export function validateOptionalPhone(_rule: unknown, value: string | null | undefined, callback: (error?: Error) => void) {
+  const phone = value?.trim()
+  if (phone && !isvalidPhone(phone)) {
+    callback(new Error('请输入正确的11位手机号码'))
+  } else {
+    callback()
+  }
+}
+
 /**
  * @param {string} str
  * @returns {Boolean}

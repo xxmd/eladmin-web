@@ -16,9 +16,9 @@ export interface UserInfo {
   username: string
   nickName: string
   email: string
-  phone: string
+  phone?: string | null
   avatarName?: string
-  dept?: { id: EntityId; name: string }
+  dept?: { id: EntityId; name: string } | null
 }
 export interface AuthInfo { user: UserInfo; roles: string[] }
 export interface LoginResult { token: string; user: AuthInfo }

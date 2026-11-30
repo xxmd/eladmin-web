@@ -1,5 +1,5 @@
 import type { EntityId } from '@/types/api'
-import type { UserForm, UserProfile, PasswordForm, EmailChangeForm } from '@/types/business'
+import type { UserForm, UserProfile, PasswordForm, EmailChangeForm, UserRecord } from '@/types/business'
 import request from '@/utils/request'
 import { encrypt } from '@/utils/rsaEncrypt'
 
@@ -19,7 +19,7 @@ export function del(ids: EntityId[]) {
   })
 }
 
-export function edit(data: UserForm) {
+export function edit(data: UserForm | UserRecord) {
   return request<void>({
     url: 'api/users',
     method: 'put',

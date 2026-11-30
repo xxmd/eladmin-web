@@ -21,8 +21,8 @@
             <ul class="user-info">
               <li><div style="height: 100%"><svg-icon icon-class="login" /> 登录账号<div class="user-right">{{ user.username }}</div></div></li>
               <li><svg-icon icon-class="user1" /> 用户昵称 <div class="user-right">{{ user.nickName }}</div></li>
-              <li><svg-icon icon-class="dept" /> 所属部门 <div class="user-right"> {{ user.dept.name }}</div></li>
-              <li><svg-icon icon-class="phone" /> 手机号码 <div class="user-right">{{ user.phone }}</div></li>
+              <li><svg-icon icon-class="dept" /> 所属部门 <div class="user-right">{{ user.dept?.name || '—' }}</div></li>
+              <li><svg-icon icon-class="phone" /> 手机号码 <div class="user-right">{{ user.phone || '—' }}</div></li>
               <li><svg-icon icon-class="email" /> 用户邮箱 <div class="user-right">{{ user.email }}</div></li>
               <li>
                 <svg-icon icon-class="anq" /> 安全设置
@@ -46,7 +46,7 @@
                   <span style="color: #C0C0C0;margin-left: 10px;">用户昵称不作为登录使用</span>
                 </el-form-item>
                 <el-form-item label="手机号" prop="phone">
-                  <el-input v-model="form.phone" style="width: 35%;" />
+                  <el-input v-model.trim="form.phone" style="width: 35%;" />
                   <span style="color: #C0C0C0;margin-left: 10px;">手机号码不能重复</span>
                 </el-form-item>
                 <el-form-item label="性别">
@@ -114,7 +114,7 @@ import updatePass from './center/updatePass.vue'
 import updateEmail from './center/updateEmail.vue'
 import { getToken } from '@/utils/auth'
 import store from '@/store'
-import { isvalidPhone } from '@/utils/validate'
+import { validateOptionalPhone } from '@/utils/validate'
 import listMixin from '@/mixins/crud'
 import type { AuditLog, UserProfile } from '@/types/business'
 import { editUser } from '@/api/system/user'
@@ -124,16 +124,6 @@ export default defineComponent({
   components: { updatePass, updateEmail, myUpload },
   mixins: [listMixin<AuditLog>()],
   data() {
-    // 自定义验证
-    const validPhone = (rule: unknown, value: string, callback: (error?: Error) => void) => {
-      if (!value) {
-        callback(new Error('请输入电话号码'))
-      } else if (!isvalidPhone(value)) {
-        callback(new Error('请输入正确的11位手机号码'))
-      } else {
-        callback()
-      }
-    }
     return {
       show: false,
       Avatar: Avatar,
@@ -149,7 +139,7 @@ export default defineComponent({
           { min: 2, max: 20, message: '长度在 2 到 20 个字符', trigger: 'blur' }
         ],
         phone: [
-          { required: true, trigger: 'blur', validator: validPhone }
+          { trigger: 'blur', validator: validateOptionalPhone }
         ]
       }
     }
@@ -162,7 +152,7 @@ export default defineComponent({
     ])
   },
   created() {
-    this.form = { id: this.user.id, nickName: this.user.nickName, gender: this.user.gender, phone: this.user.phone }
+    this.form = { id: this.user.id, nickName: this.user.nickName, gender: this.user.gender ?? null, phone: this.user.phone ?? '' }
     store.dispatch('GetInfo').then(() => {})
   },
   methods: {

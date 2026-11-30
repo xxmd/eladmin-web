@@ -78,7 +78,7 @@
               <el-input v-model="form.username" @keydown="keydown($event)" />
             </el-form-item>
             <el-form-item label="电话" prop="phone">
-              <el-input v-model.number="form.phone" />
+              <el-input v-model.trim="form.phone" />
             </el-form-item>
             <el-form-item label="昵称" prop="nickName">
               <el-input v-model="form.nickName" @keydown="keydown($event)" />
@@ -163,12 +163,16 @@
           <el-table-column :selectable="checkboxT" type="selection" width="55" />
           <el-table-column v-if="crud.columnVisible('username')" :show-overflow-tooltip="true" prop="username" label="用户名" />
           <el-table-column v-if="crud.columnVisible('nickName')" :show-overflow-tooltip="true" prop="nickName" label="昵称" />
-          <el-table-column v-if="crud.columnVisible('gender')" prop="gender" label="性别" />
-          <el-table-column v-if="crud.columnVisible('phone')" :show-overflow-tooltip="true" prop="phone" width="100" label="电话" />
+          <el-table-column v-if="crud.columnVisible('gender')" prop="gender" label="性别">
+            <template #default="{ row }">{{ row.gender || '—' }}</template>
+          </el-table-column>
+          <el-table-column v-if="crud.columnVisible('phone')" :show-overflow-tooltip="true" prop="phone" width="100" label="电话">
+            <template #default="{ row }">{{ row.phone || '—' }}</template>
+          </el-table-column>
           <el-table-column v-if="crud.columnVisible('email')" :show-overflow-tooltip="true" width="135" prop="email" label="邮箱" />
           <el-table-column v-if="crud.columnVisible('dept')" :show-overflow-tooltip="true" prop="dept" label="部门">
             <template #default="scope">
-              <div>{{ scope.row.dept.name }}</div>
+              <div>{{ scope.row.dept?.name || '—' }}</div>
             </template>
           </el-table-column>
           <el-table-column v-if="crud.columnVisible('enabled')" label="状态" align="center" prop="enabled">
@@ -208,7 +212,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import crudUser from '@/api/system/user'
-import { isvalidPhone } from '@/utils/validate'
+import { validateOptionalPhone } from '@/utils/validate'
 import { getDepts, getDeptSuperior } from '@/api/system/dept'
 import { getAll, getLevel } from '@/api/system/role'
 import { getAllJob } from '@/api/system/job'
@@ -239,16 +243,6 @@ export default defineComponent({
   // 数据字典
   dicts: ['user_status'],
   data() {
-    // 自定义验证
-    const validPhone = (rule: unknown, value: string, callback: (error?: Error) => void) => {
-      if (!value) {
-        callback(new Error('请输入电话号码'))
-      } else if (!isvalidPhone(value)) {
-        callback(new Error('请输入正确的11位手机号码'))
-      } else {
-        callback()
-      }
-    }
     return {
       height: document.documentElement.clientHeight - 180 + 'px;',
       deptName: '', depts: [] as Department[], deptDatas: [] as Department[], jobs: [] as Job[], level: 3, roles: [] as Role[],
@@ -277,7 +271,7 @@ export default defineComponent({
           { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' }
         ],
         phone: [
-          { required: true, trigger: 'blur', validator: validPhone }
+          { trigger: 'blur', validator: validateOptionalPhone }
         ],
         'dept.id': [
           { required: true, message: '部门不能为空', trigger: 'blur' }
@@ -356,7 +350,7 @@ export default defineComponent({
     // 新增与编辑前做的操作
     [CRUD.HOOK.afterToCU](crud: PageCrud, form: UserForm) {
       this.getRoles()
-      if (form.id == null) {
+      if (form.dept.id == null) {
         this.getDepts()
       } else {
         this.getSupDepts(form.dept.id)
@@ -372,18 +366,19 @@ export default defineComponent({
     },
     // 初始化编辑时候的角色与岗位
     [CRUD.HOOK.beforeToEdit](crud: PageCrud, form: UserForm) {
+      form.dept ??= { id: null }
       this.getJobs()
       this.jobDatas = []
       this.roleDatas = []
       userRoles = []
       userJobs = []
       const _this = this
-      form.roles.forEach(function(role, index) {
+      ;(form.roles ?? []).forEach(function(role) {
         _this.roleDatas.push(role.id)
         const rol = { id: role.id }
         userRoles.push(rol)
       })
-      form.jobs.forEach(function(job, index) {
+      ;(form.jobs ?? []).forEach(function(job) {
         _this.jobDatas.push(job.id)
         const data = { id: job.id }
         userJobs.push(data)

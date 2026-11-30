@@ -19,16 +19,16 @@ export interface MenuQuery extends PageQuery { blurry?: string; pid?: EntityId; 
 export interface Role extends AuditFields { id: EntityId; name: string; level: number; description?: string; dataScope: string; menus: Menu[]; depts: Department[] }
 export interface RoleForm { id: EntityId | null; name: string | null; level: number; description: string | null; dataScope: string; menus?: EntityRef[] | null; depts: EntityRef[] }
 export interface UserRecord extends AuditFields {
-  id: EntityId; username: string; nickName: string; email: string; phone: string; gender: string
+  id: EntityId; username: string; nickName: string; email: string; phone?: string | null; gender?: string | null
   enabled: boolean; isAdmin?: boolean; avatarName?: string; avatarPath?: string; pwdResetTime?: string
-  dept: Department; roles: Role[]; jobs: Array<EntityRef & { name: string }>
+  dept?: Department | null; roles: Role[]; jobs?: Array<EntityRef & { name: string }> | null
 }
 export interface UserForm {
   id: EntityId | null; username: string | null; nickName: string | null; email: string | null
-  phone: string | number | null; gender: string; enabled: BooleanInput; dept: { id: EntityId | null }
+  phone: string | null; gender: string | null; enabled: BooleanInput; dept: { id: EntityId | null }
   roles: EntityRef[]; jobs: EntityRef[]
 }
-export interface UserProfile { id: EntityId; nickName: string; phone: string; gender: string }
+export interface UserProfile { id: EntityId; nickName: string; phone: string | null; gender: string | null }
 export interface PasswordForm { oldPass: string; newPass: string }
 export interface EmailChangeForm { pass: string; email: string; code: string }
 export interface Dictionary extends AuditFields { id: EntityId; name: string; description?: string; dictDetails?: Array<{ id: EntityId; label: string; value: string; dictSort: number }> }
