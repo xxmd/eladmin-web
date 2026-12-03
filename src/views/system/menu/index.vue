@@ -166,7 +166,7 @@ import udOperation from '@crud/UD.operation.vue'
 import DateRangePicker from '@/components/DateRangePicker/index.vue'
 
 // crud交由presenter持有
-const defaultForm: MenuForm = { id: null, title: '', menuSort: 999, path: '', component: '', componentName: '', iFrame: false, roles: [], pid: 0, icon: '', cache: false, hidden: false, type: 0, permission: '' }
+const defaultForm: MenuForm = { id: null, title: '', menuSort: 999, path: '', component: '', componentName: '', iFrame: false, roles: [], pid: 0, icon: '', cache: true, hidden: false, type: 0, permission: '' }
 export default defineComponent({
   name: 'Menu',
   components: { Treeselect, IconSelect, crudOperation, rrOperation, udOperation, DateRangePicker },
