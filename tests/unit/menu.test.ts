@@ -22,4 +22,16 @@ describe('backend menu resolution', () => {
     expect(loadView('system/job')).toBe(loadView('/system/job/index.vue'))
     expect(() => loadView('missing')).toThrow('菜单组件不存在: missing')
   })
+  it('skips retired maintenance routes from older menu responses', () => {
+    const legacy: MenuRoute[] = [
+      { path: '/mnt', name: 'Mnt', component: 'Layout', children: [{ path: 'maint/app', component: 'maint/app/index' }] },
+      { path: '/system', component: 'Layout', children: [{ path: 'job', component: 'system/job/index' }, { path: 'old-db', component: '/maint/database/index.vue' }] }
+    ]
+    for (const flatten of [false, true]) {
+      const [system, ...rest] = resolveMenus(legacy, flatten)
+      expect(rest).toEqual([])
+      expect(system.path).toBe('/system')
+      expect(system.children?.map(route => route.path)).toEqual(['job'])
+    }
+  })
 })

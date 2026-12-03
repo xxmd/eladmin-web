@@ -16,10 +16,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 8013,
-      proxy: {
-        ...Object.fromEntries(['/api', '/auth', '/file', '/avatar', '/druid', '/doc.html'].map(path => [path, { target, changeOrigin: true }])),
-        '/webSocket': { target, changeOrigin: true, ws: true }
-      }
+      proxy: Object.fromEntries(['/api', '/auth', '/file', '/avatar', '/druid', '/doc.html'].map(path => [path, { target, changeOrigin: true }]))
     },
     build: { outDir: 'dist', assetsDir: 'static', sourcemap: false },
     css: { preprocessorOptions: { scss: { silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'legacy-js-api'] } } }

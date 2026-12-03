@@ -1,7 +1,5 @@
 import type { RootState } from './index'
 const getters = {
-  deployUploadApi: (state: RootState) => state.api.deployUploadApi,
-  databaseUploadApi: (state: RootState) => state.api.databaseUploadApi,
   size: (state: RootState) => state.app.size,
   sidebar: (state: RootState) => state.app.sidebar,
   device: (state: RootState) => state.app.device,

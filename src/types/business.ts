@@ -39,15 +39,6 @@ export interface ScheduledJob extends AuditFields {
   subTask: string | null; pauseAfterFailure: boolean; description: string | null
 }
 export type ScheduledJobForm = Omit<ScheduledJob, 'id'> & { id: EntityId | null }
-export interface DeploymentApp extends AuditFields { id: EntityId; name: string; port: number; uploadPath: string; deployPath: string; backupPath: string; startScript: string; deployScript: string }
-export type DeploymentAppForm = Omit<DeploymentApp, 'id'> & { id: EntityId | null }
-export interface DeploymentServer extends AuditFields { id: EntityId; name: string; ip: string; port: number; account: string; password?: string }
-export type DeploymentServerForm = Omit<DeploymentServer, 'id'> & { id: EntityId | null }
-export interface DatabaseConnection extends AuditFields { id: EntityId; name: string; jdbcUrl: string; userName: string; pwd: string }
-export type DatabaseForm = Omit<DatabaseConnection, 'id'> & { id: EntityId | null }
-export interface Deployment extends AuditFields { id: EntityId; app: DeploymentApp; deploys: DeploymentServer[] }
-export interface DeploymentForm { id: EntityId | null; app: { id: EntityId | null }; deploys: EntityRef[] }
-export interface DeploymentHistory extends AuditFields { id: EntityId; appName: string; ip: string; deployDate: string; deployUser: string; deployId: EntityId }
 export interface EmailConfig { id: EntityId | null; host: string; port: string; user: string; pass: string; fromUser: string; sslEnable: string }
 export interface EmailMessage { tos: string[]; subject: string; content: string }
 export interface AlipayConfig { id?: EntityId | null; appId: string; privateKey: string; publicKey: string; signType?: string; gatewayUrl?: string; charset?: string; notifyUrl: string; returnUrl: string; format?: string; sysServiceProviderId: string }

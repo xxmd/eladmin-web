@@ -31,7 +31,10 @@ function flattenChildren(children: MenuRoute[], prefix = ''): MenuRoute[] {
 }
 /** Keep sidebar hierarchy, but flatten ParentView containers for route registration. */
 export function resolveMenus(menus: MenuRoute[], flatten = false): AppRoute[] {
-  return menus.map(menu => {
+  // Older backends and cached responses may still include the removed maintenance module.
+  return menus.filter(menu => {
+    return !(menu.name === 'Mnt' && /^\/?mnt$/.test(menu.path)) && !/^\/?maint\//.test(menu.component ?? '')
+  }).map(menu => {
     const children = menu.children?.length ? resolveMenus(flatten ? flattenChildren(menu.children) : menu.children, flatten) : undefined
     const component = menu.component === 'Layout' ? Layout : menu.component === 'ParentView' ? ParentView : menu.component ? loadView(menu.component) : undefined
     // Backend menu records combine route and sidebar fields; adapt at this boundary.

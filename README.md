@@ -50,9 +50,8 @@ Windows 浏览器测试默认使用本机 Edge；其他平台先运行 `npx play
 环境变量已从 `VUE_APP_*` 改为 `VITE_*`：
 
 - `VITE_BASE_API`：后端 HTTP 地址。开发时 `/api`、`/auth` 等请求由 Vite 代理。
-- `VITE_WS_API`：WebSocket 地址，`/` 表示使用当前站点的 ws/wss 地址。
-- 生产环境可在 `.env.production.local` 设置这两个变量。原有生产地址保留在 `.env.production`。
-- 使用同域反向代理时，两者均设为 `/`，并在 Nginx 配置 `/api`、`/auth`、文件和 WebSocket 的转发。
+- 生产环境可在 `.env.production.local` 设置 `VITE_BASE_API`。原有生产地址保留在 `.env.production`。
+- 使用同域反向代理时，设置 `VITE_BASE_API=/`，并在 Nginx 配置 `/api`、`/auth` 和文件接口的转发。
 - Router 使用 history 模式，静态站点需配置 `try_files $uri $uri/ /index.html`。
 
 详细迁移范围与回归要求见 [迁移记录](docs/MIGRATION.md)。

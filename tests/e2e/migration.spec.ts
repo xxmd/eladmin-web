@@ -3,7 +3,7 @@ import type { Job } from '../../src/types/api'
 
 const user = { id: 1, username: 'admin', nickName: '管理员', email: 'test@example.com', phone: '13800000000', dept: { id: 1, name: '研发部' }, roles: [{ id: 1, name: '超级管理员', level: 1 }], jobs: [], enabled: true }
 const jobs = [{ id: 1, name: '工程师', jobSort: 1, enabled: true, createTime: '2026-11-04 10:00:00' }]
-const extraViews = ['system/dict/index', 'system/timing/index', 'monitor/online/index', 'monitor/log/index', 'monitor/log/errorLog', 'monitor/server/index', 'maint/server/index', 'maint/app/index', 'maint/database/index', 'maint/deploy/index', 'maint/deployHistory/index', 'tools/storage/index', 'tools/email/index', 'tools/aliPay/index', 'generator/index', 'generator/config', 'generator/preview', 'components/Editor', 'components/MarkDown', 'components/YamlEdit', 'components/Echarts', 'components/icons/index']
+const extraViews = ['system/dict/index', 'system/timing/index', 'monitor/online/index', 'monitor/log/index', 'monitor/log/errorLog', 'monitor/server/index', 'tools/storage/index', 'tools/email/index', 'tools/aliPay/index', 'generator/index', 'generator/config', 'generator/preview', 'components/Editor', 'components/MarkDown', 'components/YamlEdit', 'components/Echarts', 'components/icons/index']
 const menus = [{ path: '/system', component: 'Layout', name: 'System', meta: { title: '系统管理' }, children: [
   { path: 'job', component: 'system/job/index', name: 'Job', meta: { title: '岗位管理' } },
   { path: 'user', component: 'system/user/index', name: 'User', meta: { title: '用户管理' } },
@@ -257,12 +257,12 @@ test('user rows with missing details stay aligned and phone fields are optional'
   expect((await saveProfile).postDataJSON().phone).toBe('')
 })
 
-test('typed forms in dictionary, scheduler and maintenance retain their defaults', async ({ page, context }) => {
+test('dictionary and scheduler forms retain their defaults', async ({ page, context }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await mockApi(page)
   await context.addCookies([{ name: 'ELADMIN-TOEKN', value: 'test-token', domain: '127.0.0.1', path: '/' }])
-  for (const view of ['system/dict/index', 'system/timing/index', 'maint/server/index', 'maint/app/index', 'maint/database/index', 'maint/deploy/index']) {
+  for (const view of ['system/dict/index', 'system/timing/index']) {
     await page.goto(`/smoke/${extraViews.indexOf(view)}`)
     await page.getByRole('button', { name: '新增', exact: true }).first().click()
     const dialog = page.getByRole('dialog')
