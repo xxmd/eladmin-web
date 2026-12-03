@@ -111,6 +111,51 @@ test('classic edit controls, menu values and department labels match the legacy 
   expect((await update).postDataJSON()).toMatchObject({ type: 1, iFrame: false, cache: true, hidden: false })
 })
 
+test('cache-enabled tabs retain user filters and role menu selection until closed', async ({ page, context }) => {
+  await mockApi(page)
+  const roleMenu = { id: 2, label: '用户管理权限', leaf: true }
+  await page.route(/\/api\/roles(?:\?|$)/, route => route.fulfill({
+    json: { content: [{ id: 2, name: '测试角色', level: 2, menus: [roleMenu] }], totalElements: 1 }
+  }))
+  await page.route(/\/api\/menus\/lazy\?/, route => route.fulfill({ json: [roleMenu] }))
+  await page.route('**/api/menus/build', route => route.fulfill({ json: [{ ...menus[0], children: [
+    { ...menus[0].children[1], meta: { title: '用户管理', noCache: false } },
+    { ...menus[0].children[3], meta: { title: '角色管理', noCache: false } }
+  ] }] }))
+  let userRequests = 0
+  let roleRequests = 0
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname
+    if (path === '/api/users') userRequests++
+    if (path === '/api/roles') roleRequests++
+  })
+  await context.addCookies([{ name: 'ELADMIN-TOEKN', value: 'test-token', domain: '127.0.0.1', path: '/' }])
+  await page.goto('/system/user')
+  const search = page.getByPlaceholder('输入名称或者邮箱搜索')
+  await search.fill('待查询的用户')
+  const userTag = page.locator('.tags-view-item[href="/system/user"]')
+  const roleTag = page.locator('.tags-view-item[href="/system/role"]')
+  await page.locator('.sidebar-container').getByText('角色管理', { exact: true }).click()
+  const roleRow = page.getByRole('row').filter({ hasText: '测试角色' })
+  const menuCheckbox = page.locator('.el-tree-node').filter({ hasText: roleMenu.label }).getByRole('checkbox')
+  await roleRow.click()
+  await expect(menuCheckbox).toBeChecked()
+
+  await userTag.click()
+  await expect(search).toHaveValue('待查询的用户')
+  await roleTag.click()
+  await expect(roleRow).toHaveClass(/\bcurrent-row\b/)
+  await expect(menuCheckbox).toBeChecked()
+  expect(userRequests).toBe(1)
+  expect(roleRequests).toBe(1)
+
+  await userTag.locator('.el-icon-close').click()
+  await page.locator('.sidebar-container').getByText('用户管理', { exact: true }).click()
+  await expect(search).toHaveValue('')
+  await expect(page.getByRole('cell', { name: user.username, exact: true })).toBeVisible()
+  expect(userRequests).toBe(2)
+})
+
 test('login, dynamic routes, CRUD dialog and legacy pages render on Vue 3', async ({ page, context }) => {
   const errors: string[] = []
   page.on('pageerror', error => { errors.push(error.message); console.error(error.stack) })
