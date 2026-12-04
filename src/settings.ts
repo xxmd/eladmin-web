@@ -12,9 +12,9 @@ export default {
    */
   fixedHeader: true,
   /**
-   * @description 记住密码状态下的密码在Cookie中存储的天数，默认1天s
+   * @description 登录账号及「记住我」选项在 Cookie 中保存的天数
    */
-  passCookieExpires: 1,
+  loginPreferenceCookieExpires: 1,
   /**
    * @description token key
    */

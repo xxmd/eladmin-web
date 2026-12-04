@@ -46,7 +46,6 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { ElNotification, type FormInstance, type FormRules } from 'element-plus'
-import { encrypt } from '@/utils/rsaEncrypt'
 import Config from '@/settings'
 import { getCodeImg } from '@/api/login'
 import type { Captcha } from '@/types/api'
@@ -59,9 +58,8 @@ const router = useRouter()
 const store = useStore()
 const captcha = ref<Captcha>()
 const loading = ref(false)
-const cookiePass = Cookies.get('password') || ''
 const loginFormRef = ref<FormInstance>()
-const loginForm = reactive({ username: Cookies.get('username') || 'admin', password: cookiePass || '123456', rememberMe: Cookies.get('rememberMe') === 'true', code: '', uuid: '' })
+const loginForm = reactive({ username: Cookies.get('username') || 'admin', password: '', rememberMe: Cookies.get('rememberMe') === 'true', code: '', uuid: '' })
 const loginRules: FormRules = {
   username: [{ required: true, trigger: 'blur', message: '用户名不能为空' }],
   password: [{ required: true, trigger: 'blur', message: '密码不能为空' }],
@@ -80,17 +78,17 @@ async function handleLogin() {
   if (loading.value || !await loginFormRef.value?.validate().catch(() => false)) return
   loading.value = true
   try {
-    const credentials = { ...loginForm, password: loginForm.password === cookiePass ? cookiePass : encrypt(loginForm.password) }
+    const credentials = { ...loginForm }
     await store.dispatch('Login', credentials)
     if (credentials.rememberMe) {
-      Cookies.set('username', credentials.username, { expires: Config.passCookieExpires })
-      Cookies.set('password', credentials.password, { expires: Config.passCookieExpires })
-      Cookies.set('rememberMe', 'true', { expires: Config.passCookieExpires })
-    } else { ['username', 'password', 'rememberMe'].forEach(key => Cookies.remove(key)) }
+      Cookies.set('username', credentials.username, { expires: Config.loginPreferenceCookieExpires })
+      Cookies.set('rememberMe', 'true', { expires: Config.loginPreferenceCookieExpires })
+    } else { ['username', 'rememberMe'].forEach(key => Cookies.remove(key)) }
     await router.push(redirect.value)
   } catch { await getCode() } finally { loading.value = false }
 }
 onMounted(() => {
+  Cookies.remove('password')
   void getCode()
   if (Cookies.get('point')) {
     ElNotification.warning({ title: '提示', message: '当前登录状态已过期，请重新登录！', duration: 5000 })
